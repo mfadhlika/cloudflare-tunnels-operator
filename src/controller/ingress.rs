@@ -238,16 +238,16 @@ async fn apply(obj: Arc<Ingress>, ctx: Arc<Context>) -> Result<Action, Error> {
             .iter()
             .flatten()
         {
-            let path = if let Some(mut path) = ingress_path
+            let path = if let Some(path) = ingress_path
                 .path
                 .as_ref()
                 .map(|p| format!("^{}", regex::escape(p)))
             {
-                if ingress_path.path_type == "Exact" {
-                    path = format!("{path}\\/?$");
+                match ingress_path.path_type.as_str() {
+                    "Exact" => Some(format!("{path}\\/?$")),
+                    "Prefix" if ingress_path.path == Some("/".to_string()) => None,
+                    _ => Some(path),
                 }
-
-                Some(path)
             } else {
                 None
             };
